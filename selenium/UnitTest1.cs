@@ -13,7 +13,7 @@ namespace Selenium
         {
             var options = new ChromeOptions();
 
-            options.AddArgument("--headless");
+            options.AddArgument("--headless=new");
             options.AddArgument("--window-size=1920,1080");
 
             _driver = new ChromeDriver(options);
@@ -23,7 +23,7 @@ namespace Selenium
         [Fact]
         public void TestPageTitle()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/");
 
             Assert.Equal("Strøm Alert", _driver.Title);
         }
@@ -31,9 +31,9 @@ namespace Selenium
         [Fact]
         public void TestDashboardHeading()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/");
 
-            var heading = _driver.FindElement(By.TagName("h1"));
+            var heading = _wait.Until(d => d.FindElement(By.TagName("h1")));
 
             Assert.Equal("Dine strømpriser", heading.Text);
         }
@@ -41,22 +41,23 @@ namespace Selenium
         [Fact]
         public void TestProfileNavigation()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/");
 
             _wait.Until(d => d.FindElement(By.LinkText("Min profil")))
                    .Click();
 
-            _wait.Until(d => d.Url == "http://localhost:5173/profil");
+            _wait.Until(d => d.Url == "http://127.0.0.1:5500/index.html#/login");
 
-            Assert.Equal("http://localhost:5173/profil", _driver.Url);
+            Assert.Equal("http://127.0.0.1:5500/index.html#/login", _driver.Url);
         }
 
         [Fact]
         public void TestCurrentPriceIsDisplayed()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/");
 
-            var price = _driver.FindElement(By.ClassName("price-value"));
+            var price = _wait.Until(d =>
+                d.FindElement(By.ClassName("price-value")));
 
             Assert.True(price.Displayed);
         }
@@ -64,41 +65,28 @@ namespace Selenium
         [Fact]
         public void TestRegisterNavigation()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/login");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/login");
 
             _wait.Until(d => d.FindElement(By.LinkText("Opret dig gratis")))
                    .Click();
 
-            _wait.Until(d => d.Url == "http://localhost:5173/register");
+            _wait.Until(d => d.Url == "http://127.0.0.1:5500/index.html#/register");
 
-            Assert.Equal("http://localhost:5173/register", _driver.Url);
+            Assert.Equal("http://127.0.0.1:5500/index.html#/register", _driver.Url);
         }
         [Fact]
         public void TestEmptyLoginValidation()
         {
-            _driver.Navigate().GoToUrl("http://localhost:5173/login");
+            _driver.Navigate().GoToUrl("http://127.0.0.1:5500/index.html#/login");
 
-            var email = _wait.Until(d =>
-                d.FindElement(By.CssSelector("input[type='email']")));
+            var username = _wait.Until(d =>
+                d.FindElement(By.Id("login-username")));
 
             _driver.FindElement(
                 By.CssSelector("button[type='submit']")).Click();
 
             Assert.False(string.IsNullOrEmpty(
-                email.GetDomProperty("validationMessage")));
-        }
-        [Fact]
-        public void TestInvalidEmailValidation()
-        {
-            _driver.Navigate().GoToUrl("http://localhost:5173/login");
-
-            var email = _wait.Until(d =>
-                d.FindElement(By.CssSelector("input[type='email']")));
-
-            email.SendKeys("invalid-email");
-
-            Assert.False(string.IsNullOrEmpty(
-                email.GetDomProperty("validationMessage")));
+                username.GetDomProperty("validationMessage")));
         }
 
         public void Dispose()
